@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tgz
+.bastion/
+*.pem
+*.key
+*.p12
+*.pfx
+.env

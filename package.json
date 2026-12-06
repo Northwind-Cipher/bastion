@@ -1,0 +1,57 @@
+{
+  "name": "@northwind-cipher/bastion",
+  "version": "0.1.0",
+  "description": "BASTION: post-quantum cryptographic migration. Discover cryptography, assess quantum risk, write a CycloneDX CBOM, plan the migration, propose upgrades, and guard CI. Runs locally and air-gapped.",
+  "license": "BUSL-1.1",
+  "author": "NorthWind Cipher Private Limited",
+  "homepage": "https://northwindcipher.com/bastion",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Northwind-Cipher/bastion.git"
+  },
+  "keywords": [
+    "post-quantum",
+    "pqc",
+    "cbom",
+    "cyclonedx",
+    "ml-kem",
+    "ml-dsa",
+    "cryptography",
+    "migration",
+    "inventory"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "bastion": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "policy",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@peculiar/x509": "^3.1.0",
+    "@types/node": "^24.19.4",
+    "reflect-metadata": "^0.2.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,61 @@
+name: BASTION post-quantum guardrail
+description: Scan for cryptography, fail the build on retired algorithms, and report findings as SARIF. Runs inside the runner; nothing is uploaded except the SARIF you choose to publish.
+author: NorthWind Cipher
+branding:
+  icon: shield
+  color: gray-dark
+inputs:
+  path:
+    description: Directory to scan.
+    default: "."
+  policy:
+    description: Policy file. Defaults to bastion.policy.json in the scanned directory, then the built-in policy.
+    default: ""
+  sarif:
+    description: Write SARIF to this file and upload it to code scanning. Leave empty to skip.
+    default: ""
+  upload-sarif:
+    description: Upload the SARIF file to GitHub code scanning (needs security-events write).
+    default: "true"
+outputs:
+  passed:
+    description: "true when the policy check passed."
+    value: ${{ steps.check.outputs.passed }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - name: Build BASTION
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund && npm run build
+    - name: Check
+      id: check
+      shell: bash
+      env:
+        BASTION: ${{ github.action_path }}/dist/cli.js
+        TARGET: ${{ inputs.path }}
+        POLICY: ${{ inputs.policy }}
+        SARIF: ${{ inputs.sarif }}
+      run: |
+        args=(check "$TARGET")
+        if [ -n "$POLICY" ]; then args+=(--policy "$POLICY"); fi
+        if [ -n "$SARIF" ]; then node "$BASTION" "${args[@]}" --format sarif -o "$SARIF" || true; fi
+        set +e
+        node "$BASTION" "${args[@]}"
+        code=$?
+        set -e
+        if [ $code -eq 0 ]; then echo "passed=true" >> "$GITHUB_OUTPUT"; else echo "passed=false" >> "$GITHUB_OUTPUT"; fi
+        echo "exit=$code" >> "$GITHUB_OUTPUT"
+    - name: Upload SARIF
+      if: ${{ inputs.sarif != '' && inputs.upload-sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif }}
+        category: bastion
+    - name: Fail on violations
+      if: ${{ steps.check.outputs.passed != 'true' }}
+      shell: bash
+      run: exit 1

@@ -116,3 +116,8 @@ test("inline suppression: bastion-ignore on the line or above, bastion-ignore-fi
   }));
   assert.deepEqual(r.findings.map((f) => `${f.file}:${f.line}:${f.algorithm}`), ["a.ts:4:md5"]);
 });
+
+test("python ssl protocol constants", () => {
+  const r = scan(project({ "t.py": "import ssl\na = ssl.SSLContext(ssl.PROTOCOL_TLSv1_2)\nb = ssl.PROTOCOL_TLSv1\nc = ssl.TLSVersion.TLSv1_3\n" }));
+  assert.deepEqual(r.findings.map((f) => `${f.line}:${f.algorithm}`).sort(), ["2:tls1.2", "3:tls1.0", "4:tls1.3"]);
+});

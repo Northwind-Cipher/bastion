@@ -139,7 +139,7 @@ const PY: LineRule[] = [
     return out;
   } },
   { id: "pycryptodome-rsa", re: /\bRSA\.generate\(\s*(\d{3,5})/, map: (m) => code("rsa", "unknown", "high", { bits: Number(m[1]) }) },
-  { id: "ssl-proto", re: /\bssl\.(PROTOCOL_TLSv1(?:_1)?|PROTOCOL_SSLv3|TLSVersion\.(?:TLSv1(?:_[0-3])?|SSLv3))\b/, map: (m) => tls(m[1]!.replace(/^PROTOCOL_|^TLSVersion\./, "").replace(/_(\d)/, ".$1")) },
+  { id: "ssl-proto", re: /\bssl\.(PROTOCOL_TLSv1(?:_[12])?|PROTOCOL_SSLv3|PROTOCOL_SSLv2|TLSVersion\.(?:TLSv1(?:_[0-3])?|SSLv3))\b/, map: (m) => tls(m[1]!.replace(/^PROTOCOL_|^TLSVersion\./, "").replace(/_(\d)/, ".$1")) },
   JWT,
 ];
 
